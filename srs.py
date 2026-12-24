@@ -3,8 +3,10 @@ import pandas as pd
 
 
 def rank_teams(games, results_weight):
-    final_margin = games.homepoints - games.awaypoints
-    margins = pd.to_numeric(final_margin.where(games.completed, -games.spread))
+    homepoints = pd.to_numeric(games.homepoints, errors="coerce")
+    awaypoints = pd.to_numeric(games.awaypoints, errors="coerce")
+    spreads = pd.to_numeric(games.spread, errors="coerce")
+    margins = (homepoints - awaypoints).where(games.completed, -spreads)
     weights = np.where(games.completed, results_weight, 1 - results_weight)
     usable = np.isfinite(margins) & (weights > 0)
     games = games.loc[usable]
